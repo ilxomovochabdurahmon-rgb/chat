@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Portal — Bog'lanish va Loyihalar</title>
+    <!-- Tailwind CSS oson va sifatli dizayn yaratish uchun -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js interaktiv state-management (holatni boshqarish) uchun -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <!-- Ikonkalar to'plami -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Plus Jakarta Sans zamonaviy shrifti -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tealCustom: {
+                            400: '#22d3ee', // Firuza och
+                            500: '#06b6d4', // Firuza o'rta
+                            600: '#0891b2', // Firuza quyuq
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Nozik kiritish maydoni animatsiyasi */
+        .input-glow:focus {
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.15);
+        }
+    </style>
+</head>
+<body x-data="contactApp()" 
+      :class="currentGradient" 
+      class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-12 transition-all duration-700 relative overflow-x-hidden">
+
+    <!-- EKOLOGIK SOZLAMALAR/MULOQOT PANELI (FLOATING CONFIGURATOR) -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <!-- Tilni o'zgartirish tugmasi -->
+        <button @click="toggleLanguage()" 
+                class="bg-white/90 backdrop-blur-sm border border-stone-200 text-stone-800 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-md hover:bg-stone-50 transition-all flex items-center gap-1.5">
+            <i class="fa-solid fa-globe text-tealCustom-500"></i>
+            <span x-text="lang === 'uz' ? 'English' : 'O\'zbekcha'"></span>
+        </button>
+
+        <!-- Mavzu o'zgartirish panelini ochish tugmasi -->
+        <button @click="showThemes = !showThemes" 
+                class="bg-white/90 backdrop-blur-sm border border-stone-200 text-stone-800 p-2.5 rounded-2xl shadow-md hover:bg-stone-50 transition-all">
+            <i class="fa-solid fa-palette text-tealCustom-500 animate-spin-slow"></i>
+        </button>
+
+        <!-- Fon sozlamalari menyusi -->
+        <div x-show="showThemes" 
+             @click.away="showThemes = false"
+             x-transition
+             class="absolute top-14 right-0 bg-white rounded-2xl p-3 shadow-xl border border-stone-100 flex flex-col gap-2 w-48"
+             style="display: none;">
+            <p class="text-[10px] uppercase font-bold text-stone-400 px-2 tracking-wider" x-text="t('chooseBg')">Fonni tanlang</p>
+            <template x-for="(g, name) in gradients" :key="name">
+                <button @click="setGradient(name)" 
+                        :class="currentTheme === name ? 'bg-tealCustom-50 text-tealCustom-600' : 'hover:bg-stone-50 text-stone-700'"
+                        class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full" :class="g"></span>
+                    <span x-text="name"></span>
+                </button>
+            </template>
+        </div>
+    </div>
+
+    <!-- ASOSIY SPLIT-KARTA (CONTACT CARD) -->
+    <main class="w-full max-w-4xl bg-white rounded-[32px] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px] transform transition-all duration-500 hover:shadow-cyan-500/10 hover:shadow-3xl">
+        
+        <!-- CHAP QISM: CYAN/TEAL GRADIENT BLOKI ("Let's Chat") -->
+        <section class="md:col-span-5 bg-gradient-to-br from-cyan-400 to-tealCustom-500 text-white p-8 sm:p-12 flex flex-col justify-between relative overflow-hidden">
+            <!-- Bezakli yarim shaffof doiralar -->
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-16 -right-16 w-56 h-56 bg-white/15 rounded-full blur-2xl"></div>
+
+            <!-- Yuqori qism: Matn mazmuni -->
+            <div class="space-y-6 relative z-10">
+                <!-- Logotip/Belgi -->
+                <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-green-300 animate-ping"></span>
+                    <span x-text="t('statusText')">Loyihalar uchun ochiq</span>
+                </div>
+                
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight" x-text="t('letsChatTitle')">
+                    Keling, gaplashamiz
+                </h1>
+                
+                <p class="text-white/95 text-sm leading-relaxed font-medium" x-text="t('letsChatDesc1')">
+                    Sizda savol bormi, yangi loyiha boshlamoqchisiz yoki shunchaki bog'lanishni istaysizmi?
+                </p>
+                
+                <p class="text-white/85 text-xs leading-relaxed" x-text="t('letsChatDesc2')">
+                    O'ng tarafdagi xabarnoma formasini to'ldirish orqali menga bemalol xabar yuborishingiz mumkin.
+                </p>
+            </div>
+
+            <!-- Pastki qism: Aloqa kanallari & Ijtimoiy tarmoqlar -->
+            <div class="space-y-4 pt-12 relative z-10 border-t border-white/20 mt-6">
+                <div class="space-y-2.5 text-xs">
+                    <div class="flex items-center gap-3 hover:text-cyan-100 transition-colors">
+                        <i class="fa-solid fa-envelope text-sm w-5"></i>
+                        <span>hello@yourproject.com</span>
+                    </div>
+                    <div class="flex items-center gap-3 hover:text-cyan-100 transition-colors">
+                        <i class="fa-solid fa-phone text-sm w-5"></i>
+                        <span>+998 (90) 123-45-67</span>
+                    </div>
+                </div>
+
+                <!-- Tarmoq piktogrammalari -->
+                <div class="flex gap-3 pt-3">
+                    <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white hover:text-tealCustom-500 flex items-center justify-center text-xs transition-all"><i class="fa-brands fa-telegram"></i></a>
+                    <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white hover:text-tealCustom-500 flex items-center justify-center text-xs transition-all"><i class="fa-brands fa-linkedin-in"></i></a>
+                    <a href="#" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white hover:text-tealCustom-500 flex items-center justify-center text-xs transition-all"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- O'NG QISM: ALOQA FORMASI (CONTACT FORM) -->
+        <section class="md:col-span-7 bg-white p-8 sm:p-12 flex flex-col justify-center relative">
+            <!-- Sarlavha bloki -->
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 tracking-tight" x-text="t('formTitle')">Bog'lanish</h2>
+                <p class="text-[10px] text-stone-400 mt-1 font-semibold" x-text="t('requiredNote')">* Majburiy maydonlar</p>
+            </div>
+
+            <!-- Interaktiv Forma -->
+            <form @submit.prevent="handleSubmit()" class="space-y-4">
+                
+                <!-- Ism maydoni (Majburiy) -->
+                <div class="relative">
+                    <label class="block text-xs font-bold text-stone-600 mb-1.5" x-text="t('nameLabel')">Ismingiz *</label>
+                    <input type="text" 
+                           x-model="formData.name" 
+                           :class="errors.name ? 'border-red-400 focus:border-red-500' : 'border-transparent focus:border-tealCustom-500'"
+                           class="w-full bg-stone-100/80 px-4 py-3 rounded-2xl text-stone-800 text-sm outline-none border-2 transition-all duration-300 input-glow" 
+                           :placeholder="t('namePlaceholder')">
+                    <p x-show="errors.name" class="text-red-500 text-[10px] font-bold mt-1" x-text="t('nameError')"></p>
+                </div>
+
+                <!-- Email maydoni (Majburiy) -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1.5" x-text="t('emailLabel')">Elektron pochta *</label>
+                    <input type="email" 
+                           x-model="formData.email" 
+                           :class="errors.email ? 'border-red-400 focus:border-red-500' : 'border-transparent focus:border-tealCustom-500'"
+                           class="w-full bg-stone-100/80 px-4 py-3 rounded-2xl text-stone-800 text-sm outline-none border-2 transition-all duration-300 input-glow" 
+                           placeholder="example@domain.com">
+                    <p x-show="errors.email" class="text-red-500 text-[10px] font-bold mt-1" x-text="t('emailError')"></p>
+                </div>
+
+                <!-- Kompaniya (Ixtiyoriy) -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1.5" x-text="t('companyLabel')">Kompaniya nomi</label>
+                    <input type="text" 
+                           x-model="formData.company" 
+                           class="w-full bg-stone-100/80 border-2 border-transparent focus:border-tealCustom-500 px-4 py-3 rounded-2xl text-stone-800 text-sm outline-none transition-all duration-300 input-glow" 
+                           :placeholder="t('companyPlaceholder')">
+                </div>
+
+                <!-- Telefon raqami (Ixtiyoriy) -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1.5" x-text="t('phoneLabel')">Telefon raqam</label>
+                    <input type="tel" 
+                           x-model="formData.phone" 
+                           class="w-full bg-stone-100/80 border-2 border-transparent focus:border-tealCustom-500 px-4 py-3 rounded-2xl text-stone-800 text-sm outline-none transition-all duration-300 input-glow" 
+                           placeholder="+998 (__) ___-__-__">
+                </div>
+
+                <!-- Xabar (Ixtiyoriy) -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1.5" x-text="t('messageLabel')">Sizning xabaringiz</label>
+                    <textarea rows="3" 
+                              x-model="formData.message" 
+                              class="w-full bg-stone-100/80 border-2 border-transparent focus:border-tealCustom-500 px-4 py-3 rounded-2xl text-stone-800 text-sm outline-none transition-all duration-300 input-glow resize-none" 
+                              :placeholder="t('messagePlaceholder')"></textarea>
+                </div>
+
+                <!-- Yuborish tugmasi -->
+                <div class="pt-3">
+                    <button type="submit" 
+                            class="w-full sm:w-auto px-10 py-3.5 bg-gradient-to-r from-cyan-500 to-tealCustom-500 hover:from-cyan-600 hover:to-tealCustom-600 text-white font-bold rounded-full text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-600/30 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span x-text="t('submitBtn')">Yuborish</span>
+                        <i class="fa-regular fa-paper-plane text-[10px]"></i>
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+
+    <!-- KELGAN XABARLAR QUTISI (LIVE SUBMISSIONS PANEL) -->
+    <section class="w-full max-w-4xl mt-8 bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-8 border border-stone-200/50 shadow-xl transition-all">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-tealCustom-500 animate-pulse"></span>
+                <h3 class="font-bold text-stone-900 text-sm" x-text="t('inboxTitle')">Jonli xabarlar paneli (Simulyatsiya)</h3>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 bg-tealCustom-50 text-tealCustom-600 rounded-lg" x-text="`${inbox.length} ${t('messagesCount')}`"></span>
+        </div>
+
+        <!-- Bo'sh xabarlar oynasi -->
+        <div x-show="inbox.length === 0" class="py-8 text-center text-stone-400 text-xs flex flex-col items-center justify-center gap-2">
+            <i class="fa-regular fa-folder-open text-2xl text-stone-300"></i>
+            <p x-text="t('inboxEmpty')">Hozircha xabarlar yo'q. Yuqoridagi formani to'ldirib ko'ring!</p>
+        </div>
+
+        <!-- Kelgan xabarlar ro'yxati -->
+        <div class="space-y-3 max-h-60 overflow-y-auto pr-1" x-show="inbox.length > 0">
+            <template x-for="(msg, index) in inbox" :key="index">
+                <div class="bg-stone-50 p-4 rounded-2xl border border-stone-100/80 flex flex-col sm:flex-row justify-between sm:items-start gap-4 hover:border-tealCustom-100 transition-all duration-300">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-stone-900 text-sm" x-text="msg.name"></span>
+                            <span class="text-[10px] font-medium text-stone-400" x-text="msg.time"></span>
+                        </div>
+                        <p class="text-xs text-tealCustom-600 font-semibold" x-text="msg.email"></p>
+                        <p x-show="msg.company" class="text-[10px] text-stone-500 font-medium">
+                            <i class="fa-solid fa-building text-[9px] mr-1"></i> <span x-text="msg.company"></span>
+                        </p>
+                        <p x-show="msg.phone" class="text-[10px] text-stone-500 font-medium">
+                            <i class="fa-solid fa-phone text-[9px] mr-1"></i> <span x-text="msg.phone"></span>
+                        </p>
+                        <p class="text-xs text-stone-600 bg-white border border-stone-100 p-2.5 rounded-xl mt-2 italic" x-text="msg.message || t('noMessage')"></p>
+                    </div>
+
+                    <!-- O'chirish tugmasi -->
+                    <button @click="deleteMessage(index)" 
+                            class="text-stone-300 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition-all self-end sm:self-start">
+                        <i class="fa-regular fa-trash-can text-sm"></i>
+                    </button>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- MUVAFFAQIYATLI YUBORILGANDAGI MODAL OYNA -->
+    <div x-show="isSuccessOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm" style="display: none;">
+        <div class="bg-white rounded-[32px] p-8 max-w-sm w-full text-center relative z-10 shadow-2xl border border-stone-100" @click.away="isSuccessOpen = false">
+            <span class="w-16 h-16 bg-emerald-50 text-emerald-500 text-3xl rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-circle-check"></i>
+            </span>
+            <h3 class="text-xl font-bold text-stone-900 mb-2" x-text="t('successTitle')">Xabar yetkazildi!</h3>
+            <p class="text-stone-500 text-xs leading-relaxed mb-6" x-text="t('successDesc')">Sizning xabaringiz muvaffaqiyatli saqlandi va pastdagi ro'yxatga qo'shildi.</p>
+            <button @click="isSuccessOpen = false" 
+                    class="w-full py-3 bg-tealCustom-500 hover:bg-tealCustom-600 text-white font-semibold rounded-xl text-xs uppercase tracking-wider transition-all">
+                OK
+            </button>
+        </div>
+    </div>
+
+
+    <!-- ALPINJS ILIQLIK VA HOLAT LOGIKASI (JS) -->
+    <script>
+        function contactApp() {
+            return {
+                lang: 'uz', // Default til
+                showThemes: false,
+                isSuccessOpen: false,
+                currentTheme: 'Original Violet',
+                
+                // Form ma'lumotlari
+                formData: {
+                    name: '',
+                    email: '',
+                    company: '',
+                    phone: '',
+                    message: ''
+                },
+
+                // Kiritish xatolari
+                errors: {
+                    name: false,
+                    email: false
+                },
+
+                // Xabarlar qutisi (Inbox)
+                inbox: [
+                    {
+                        name: "Anvar Jo'rayev",
+                        email: "anvar@mail.com",
+                        company: "DevSoft Corp",
+                        phone: "+998 93 555-44-33",
+                        message: "Assalomu alaykum! Saytingiz menga juda yoqdi. Biz yangi mobil ilova loyihasini siz bilan hamkorlikda boshlamoqchimiz. Siz bilan bog'lanib bo'ladimi?",
+                        time: "Bugun, 15:45"
+                    }
+                ],
+
+                // Gradients to'plami
+                gradients: {
+                    'Original Violet': 'bg-gradient-to-tr from-purple-500 via-indigo-500 to-blue-600',
+                    'Sunset Glow': 'bg-gradient-to-tr from-orange-400 via-pink-500 to-red-600',
+                    'Emerald Forest': 'bg-gradient-to-tr from-emerald-400 via-teal-500 to-cyan-600',
+                    'Night Space': 'bg-gradient-to-tr from-stone-900 via-stone-800 to-violet-950'
+                },
+
+                // Tarjimalar lug'ati
+                translations: {
+                    uz: {
+                        statusText: "Loyihalar uchun ochiq",
+                        letsChatTitle: "Keling, gaplashamiz",
+                        letsChatDesc1: "Sizda savol bormi, yangi loyiha boshlamoqchisiz yoki shunchaki bog'lanishni istaysizmi?",
+                        letsChatDesc2: "O'ng tarafdagi xabarnoma formasini to'ldirish orqali menga bemalol xabar yuborishingiz mumkin.",
+                        formTitle: "Bog'lanish",
+                        requiredNote: "* To'ldirilishi majburiy bo'lgan maydonlar",
+                        nameLabel: "Ismingiz *",
+                        namePlaceholder: "Ismingizni kiriting",
+                        emailLabel: "Elektron pochta *",
+                        companyLabel: "Kompaniya nomi",
+                        companyPlaceholder: "Kompaniyangiz yoki tashkilotingiz",
+                        phoneLabel: "Telefon raqam",
+                        messageLabel: "Sizning xabaringiz",
+                        messagePlaceholder: "Sizga qanday yordam bera olaman?",
+                        submitBtn: "Yuborish",
+                        inboxTitle: "Kelgan xabarlar paneli (Simulyatsiya)",
+                        messagesCount: "ta xabar",
+                        inboxEmpty: "Hozircha xabarlar yo'q. Yuqoridagi formani to'ldirib ko'ring!",
+                        noMessage: "[Xabar matni yo'q]",
+                        nameError: "Iltimos, ismingizni kiriting",
+                        emailError: "Yaroqli elektron pochta manzilini kiriting",
+                        successTitle: "Muvaffaqiyatli!",
+                        successDesc: "Sizning xabaringiz muvaffaqiyatli saqlandi va pastdagi xabarlar qutisida paydo bo'ldi.",
+                        chooseBg: "Fonni tanlang"
+                    },
+                    en: {
+                        statusText: "Available for projects",
+                        letsChatTitle: "Let's Chat",
+                        letsChatDesc1: "Whether you have a question, want to start a project or simply want to connect.",
+                        letsChatDesc2: "Feel free to send me a message in the contact form.",
+                        formTitle: "Contact",
+                        requiredNote: "* Required fields",
+                        nameLabel: "Name *",
+                        namePlaceholder: "Enter your name",
+                        emailLabel: "Email *",
+                        companyLabel: "Company",
+                        companyPlaceholder: "Your company or organization",
+                        phoneLabel: "Phone",
+                        messageLabel: "Message",
+                        messagePlaceholder: "How can I help you?",
+                        submitBtn: "Submit",
+                        inboxTitle: "Live Inbox (Simulation)",
+                        messagesCount: "messages",
+                        inboxEmpty: "No messages yet. Try filling out the contact form above!",
+                        noMessage: "[No message content]",
+                        nameError: "Please enter your name",
+                        emailError: "Please enter a valid email address",
+                        successTitle: "Success!",
+                        successDesc: "Your message has been sent successfully and added to the preview inbox below.",
+                        chooseBg: "Choose Theme"
+                    }
+                },
+
+                // Tanlangan fon
+                get currentGradient() {
+                    return this.gradients[this.currentTheme] || this.gradients['Original Violet'];
+                },
+
+                // Tarjima qilish yordamchi funksiyasi
+                t(key) {
+                    return this.translations[this.lang][key] || key;
+                },
+
+                // Tilni o'zgartirish
+                toggleLanguage() {
+                    this.lang = this.lang === 'uz' ? 'en' : 'uz';
+                },
+
+                // Gradinetni o'zgartirish
+                setGradient(name) {
+                    this.currentTheme = name;
+                    this.showThemes = false;
+                },
+
+                // Formani yuborish logikasi
+                handleSubmit() {
+                    // Reset errors
+                    this.errors.name = false;
+                    this.errors.email = false;
+
+                    // Validatsiya
+                    if (!this.formData.name.trim()) {
+                        this.errors.name = true;
+                    }
+                    if (!this.formData.email.trim() || !this.formData.email.includes('@')) {
+                        this.errors.email = true;
+                    }
+
+                    // Xatoliklar bo'lmasa xabarni qo'shish
+                    if (!this.errors.name && !this.errors.email) {
+                        const now = new Date();
+                        const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                        
+                        this.inbox.unshift({
+                            name: this.formData.name,
+                            email: this.formData.email,
+                            company: this.formData.company,
+                            phone: this.formData.phone,
+                            message: this.formData.message,
+                            time: `${this.lang === 'uz' ? 'Bugun' : 'Today'}, ${timeString}`
+                        });
+
+                        // Formani tozalash
+                        this.formData = {
+                            name: '',
+                            email: '',
+                            company: '',
+                            phone: '',
+                            message: ''
+                        };
+
+                        // Muvaffaqiyat modali ochish
+                        this.isSuccessOpen = true;
+                    }
+                },
+
+                // Xabarni ro'yxatdan o'chirish
+                deleteMessage(index) {
+                    this.inbox.splice(index, 1);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
